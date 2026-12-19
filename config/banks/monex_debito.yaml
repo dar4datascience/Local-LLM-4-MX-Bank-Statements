@@ -1,0 +1,52 @@
+id: monex_debito
+card_name: Monex Debito
+account_type: debit
+currency: MXN
+priority: 19
+detection:
+  required_keywords:
+  - monex
+  any_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - cuenta de cheques
+  - tarjeta de debito
+  - saldo disponible
+  - estado de cuenta
+  - clabe
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*monex.*s\.a\..*$
+  - ^\s*banco monex.*$
+  - ^\s*monex grupo financiero.*$
+  - ^\s*www\.monex\.com.*$
+parsing_hints:
+- Dates may appear as DD/MM/YYYY, DD-MMM-YYYY or DD MMM YYYY; convert to YYYY-MM-DD using the statement period year.
+- Monex statements may be denominated in MXN or USD ('DÓLARES AMERICANOS'); read the currency/divisa column and set currency to MXN or USD accordingly.
+- Monex account statements show 'DEPÓSITOS'/'ABONOS' and 'RETIROS'/'CARGOS'; extract every movement with a positive amount.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA / COMPRA CON TARJETA are valid movements.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, SALDO PROMEDIO, TOTAL DE MOVIMIENTOS, COMISIONES, IVA.'
+few_shot_examples:
+- input: |-
+    09/ENE/2025  SPEI RECIBIDO CLIENTE MX    $15,000.00
+    10/ENE/2025  COMPRA COMEX                 $2,340.50
+  output:
+  - date: '2025-01-09'
+    description: SPEI RECIBIDO CLIENTE MX
+    amount: 15000.0
+    currency: MXN
+  - date: '2025-01-10'
+    description: COMPRA COMEX
+    amount: 2340.5
+    currency: MXN

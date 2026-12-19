@@ -1,0 +1,52 @@
+id: banamex_debito
+card_name: Banamex Debito
+account_type: debit
+currency: MXN
+priority: 19
+detection:
+  required_keywords:
+  - banamex
+  any_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - cuenta maestro
+  - cuenta perfil
+  - cuenta de cheques
+  - tarjeta de debito
+  - saldo disponible
+  - estado de cuenta
+  - clabe
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banamex.*s\.a\..*$
+  - ^\s*citibanamex.*$
+  - ^\s*www\.banamex\.com.*$
+parsing_hints:
+- Dates may appear as 'DD MMM YY' (e.g., 05 ENE 25), DD/MMM/YYYY or DD/MM/YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banamex account statements show 'DEPÓSITOS'/'ABONOS' and 'RETIROS'/'CARGOS' with an 'IMPORTE' and 'SALDO' column; extract every movement with a positive amount.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA / RETIRO SIN TARJETA / PAGO A TARJETA DE CRÉDITO are valid movements of the account.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, SALDO PROMEDIO, TOTAL DE MOVIMIENTOS, COMISIONES, IVA.'
+few_shot_examples:
+- input: |-
+    05 ENE 25  DEPOSITO NOMINA EMPRESA    $12,400.00
+    07 ENE 25  PAGO A TARJETA DE CREDITO  $3,000.00
+  output:
+  - date: '2025-01-05'
+    description: DEPOSITO NOMINA EMPRESA
+    amount: 12400.0
+    currency: MXN
+  - date: '2025-01-07'
+    description: PAGO A TARJETA DE CREDITO
+    amount: 3000.0
+    currency: MXN

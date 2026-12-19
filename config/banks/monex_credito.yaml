@@ -1,0 +1,53 @@
+id: monex_credito
+card_name: Monex Credito
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - monex
+  any_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+  - pago para no generar intereses
+  - tdc
+  - credito
+  exclude_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - tarjeta de debito
+  - cuenta de cheques
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  - contrato de adhesión
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*monex.*s\.a\..*$
+  - ^\s*banco monex.*$
+  - ^\s*monex grupo financiero.*$
+  - ^\s*www\.monex\.com.*$
+parsing_hints:
+- Dates may appear as DD/MM/YYYY, DD-MMM-YYYY or DD MMM YYYY; convert to YYYY-MM-DD using the statement period year.
+- Monex statements may be denominated in MXN or USD ('DÓLARES AMERICANOS'); read the currency/divisa column and set currency to MXN or USD accordingly.
+- Monex credit statements use 'FECHA DE OPERACIÓN' plus 'CARGOS'/'ABONOS'; record purchases, charges and payments (PAGO, SU PAGO, ABONO) with positive amounts.
+- MSI / deferred purchases appear under 'PAGOS DIFERIDOS' or 'MESES SIN INTERESES' with 'PAGO X DE Y'; put those in installment_plans, not in transactions.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO ACTUAL, PAGO MINIMO, TOTAL A PAGAR, CAT, FECHA LIMITE DE PAGO.'
+few_shot_examples:
+- input: |-
+    14/ENE/2025  COMPRA AMAZON MX            $899.00
+    16/ENE/2025  PAGO RECIBIDO              $2,000.00
+  output:
+  - date: '2025-01-14'
+    description: COMPRA AMAZON MX
+    amount: 899.0
+    currency: MXN
+  - date: '2025-01-16'
+    description: PAGO RECIBIDO
+    amount: 2000.0
+    currency: MXN

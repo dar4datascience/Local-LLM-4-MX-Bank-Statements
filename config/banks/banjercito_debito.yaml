@@ -1,0 +1,53 @@
+id: banjercito_debito
+card_name: Banjercito Debito
+account_type: debit
+currency: MXN
+priority: 19
+detection:
+  identity_keywords:
+  - banjercito
+  - banco del ejercito
+  - banco nacional del ejercito
+  any_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - cuenta de cheques
+  - tarjeta de debito
+  - saldo disponible
+  - estado de cuenta
+  - clabe
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banj[eé]rcito.*$
+  - ^\s*banco del ejército.*$
+  - ^\s*banco nacional del ejército.*$
+  - ^\s*www\.banjercito\.gob\.mx.*$
+parsing_hints:
+- Dates may appear as DD/MM/YYYY or DD-MMM-YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banjército account statements show 'DEPÓSITOS'/'ABONOS' and 'RETIROS'/'CARGOS'; extract every movement with a positive amount.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA / RETIRO SIN TARJETA / PAGO DE NOMINA are valid movements.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, SALDO PROMEDIO, TOTAL DE MOVIMIENTOS, COMISIONES.'
+few_shot_examples:
+- input: |-
+    03/ENE/2025  DEPOSITO NOMINA SEDENA     $11,200.00
+    04/ENE/2025  COMPRA SORIANA            $645.00
+  output:
+  - date: '2025-01-03'
+    description: DEPOSITO NOMINA SEDENA
+    amount: 11200.0
+    currency: MXN
+  - date: '2025-01-04'
+    description: COMPRA SORIANA
+    amount: 645.0
+    currency: MXN

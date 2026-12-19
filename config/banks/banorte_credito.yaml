@@ -1,0 +1,51 @@
+id: banorte_credito
+card_name: Banorte Credito
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - banorte
+  any_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+  - pago para no generar intereses
+  - tdc
+  - credito
+  exclude_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - tarjeta de debito
+  - cuenta de cheques
+  - cuenta enlace
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  - contrato de adhesión
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banorte méxico.*$
+  - ^\s*www\.banorte\.com.*$
+parsing_hints:
+- Dates may appear as DD/MMM/YYYY (e.g., 15/ENE/2025) or DD-MMM-YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banorte credit statements usually separate 'CARGOS' from 'ABONOS'; record purchases and charges as well as payments (PAGO, SU PAGO, ABONO) with positive amounts.
+- MSI purchases appear under 'COMPRAS A MESES SIN INTERESES' or 'PLAN DE PAGOS DIFERIDOS' with 'MENSUALIDAD X DE Y'; put those in installment_plans, not in transactions.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO ACTUAL, PAGO MINIMO, TOTAL A PAGAR, CAT, FECHA LIMITE DE PAGO.'
+few_shot_examples:
+- input: |-
+    15/ENE/2025  OXXO BANORTE 0421         $185.00
+    17/ENE/2025  PAGO RECIBIDO BANORTE    $2,500.00
+  output:
+  - date: '2025-01-15'
+    description: OXXO BANORTE 0421
+    amount: 185.0
+    currency: MXN
+  - date: '2025-01-17'
+    description: PAGO RECIBIDO BANORTE
+    amount: 2500.0
+    currency: MXN

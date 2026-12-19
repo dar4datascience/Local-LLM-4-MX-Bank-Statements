@@ -51,6 +51,11 @@ BANKS_DIR = Path(__file__).parent.parent / "config" / "banks"
 EXPECTED_IDS = {
     "_default", "bbva_credito", "bbva_nomina", "hsbc_credito",
     "rappi", "plataka", "invex", "stori", "nu", "mercado_pago",
+    "banorte_credito", "banorte_debito", "banamex_credito",
+    "banamex_debito", "banregio_credito", "banregio_debito",
+    "banjercito_credito", "banjercito_debito", "santander_credito",
+    "santander_debito", "monex_credito", "monex_debito",
+    "azteca_credito", "azteca_debito",
 }
 
 
@@ -137,6 +142,64 @@ def test_detect_bbva_credito_vs_nomina_disambiguation(profiles):
 ])
 def test_detect_each_bank(profiles, bank_id, text, filename):
     assert detect_bank(text, filename, profiles).id == bank_id
+
+
+@pytest.mark.parametrize("bank_id,text,filename", [
+    ("banorte_credito",
+     "BANORTE MEXICO\nESTADO DE CUENTA TARJETA DE CREDITO\nPAGO MINIMO $900", "x.pdf"),
+    ("banorte_debito",
+     "BANORTE MEXICO\nESTADO DE CUENTA CUENTA ENLACE\nCLABE 0123", "x.pdf"),
+    ("banamex_credito",
+     "CITIBANAMEX\nTARJETA DE CREDITO\nLIMITE DE CREDITO $80,000", "x.pdf"),
+    ("banamex_debito",
+     "BANAMEX\nCUENTA MAESTRO\nESTADO DE CUENTA", "x.pdf"),
+    ("banregio_credito",
+     "BANREGIO GRUPO FINANCIERO\nTARJETA DE CREDITO\nFECHA LIMITE DE PAGO", "x.pdf"),
+    ("banregio_debito",
+     "BANREGIO GRUPO FINANCIERO\nCUENTA DE DEBITO\nSALDO DISPONIBLE", "x.pdf"),
+    ("banjercito_credito",
+     "BANCO DEL EJERCITO\nTARJETA DE CREDITO\nPAGO MINIMO", "x.pdf"),
+    ("banjercito_debito",
+     "BANJERCITO\nCUENTA DE NOMINA\nESTADO DE CUENTA", "x.pdf"),
+    ("santander_credito",
+     "SANTANDER\nTARJETA DE CREDITO\nMESES SIN INTERESES", "x.pdf"),
+    ("santander_debito",
+     "SANTANDER MEXICO\nCUENTA LIKE\nESTADO DE CUENTA", "x.pdf"),
+    ("monex_credito",
+     "BANCO MONEX S.A.\nTARJETA DE CREDITO\nPAGO MINIMO", "x.pdf"),
+    ("monex_debito",
+     "MONEX GRUPO FINANCIERO\nCUENTA DE CHEQUES\nCLABE", "x.pdf"),
+    ("azteca_credito",
+     "BANCO AZTECA S.A.\nTARJETA DE CREDITO\nPAGO MINIMO", "x.pdf"),
+    ("azteca_debito",
+     "BANCO AZTECA S.A.\nCUENTA GUARDADITO\nESTADO DE CUENTA", "x.pdf"),
+])
+def test_detect_new_bank_profiles(profiles, bank_id, text, filename):
+    """Every new bank profile must detect its own statement text."""
+    p = detect_bank(text, filename, profiles)
+    assert p.id == bank_id
+
+
+@pytest.mark.parametrize("bank_id,text,filename", [
+    ("banorte_credito", "BANORTE TARJETA DE CREDITO", "x.pdf"),
+    ("banorte_debito", "BANORTE CUENTA ENLACE DEBITO", "x.pdf"),
+    ("banamex_credito", "CITIBANAMEX TARJETA DE CREDITO", "x.pdf"),
+    ("banamex_debito", "BANAMEX CUENTA MAESTRO", "x.pdf"),
+    ("banregio_credito", "BANREGIO TARJETA DE CREDITO", "x.pdf"),
+    ("banregio_debito", "BANREGIO CUENTA DE DEBITO", "x.pdf"),
+    ("banjercito_credito", "BANCO DEL EJERCITO TARJETA DE CREDITO", "x.pdf"),
+    ("banjercito_debito", "BANCO DEL EJERCITO CUENTA DE NOMINA", "x.pdf"),
+    ("santander_credito", "SANTANDER TARJETA DE CREDITO", "x.pdf"),
+    ("santander_debito", "SANTANDER CUENTA DE DEBITO", "x.pdf"),
+    ("monex_credito", "MONEX TARJETA DE CREDITO", "x.pdf"),
+    ("monex_debito", "MONEX CUENTA DE CHEQUES", "x.pdf"),
+    ("azteca_credito", "BANCO AZTECA TARJETA DE CREDITO", "x.pdf"),
+    ("azteca_debito", "BANCO AZTECA CUENTA GUARDADITO", "x.pdf"),
+])
+def test_new_banks_credit_debit_disambiguation(profiles, bank_id, text, filename):
+    """Credit profiles must win over debit (and vice versa) per bank."""
+    p = detect_bank(text, filename, profiles)
+    assert p.id == bank_id
 
 
 def test_detect_nu_no_false_positive(profiles):

@@ -1,0 +1,50 @@
+id: azteca_debito
+card_name: Banco Azteca Debito
+account_type: debit
+currency: MXN
+priority: 19
+detection:
+  required_keywords:
+  - azteca
+  any_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - cuenta guardadito
+  - tarjeta de debito
+  - saldo disponible
+  - estado de cuenta
+  - clabe
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+  - tarjeta oro
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banco azteca.*s\.a\..*$
+  - ^\s*www\.bancoazteca\.com.*$
+parsing_hints:
+- Dates may appear as DD/MM/YYYY or DD/MMM/YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banco Azteca account statements show 'FECHA DE OPERACIÓN' plus 'DEPÓSITOS'/'RETIROS' (or 'ABONOS'/'CARGOS'); extract every movement with a positive amount.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA / COMPRA / DEPÓSITO EN EFECTIVO are valid movements.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, SALDO PROMEDIO, TOTAL DE MOVIMIENTOS, COMISIONES.'
+few_shot_examples:
+- input: |-
+    06/ENE/2025  DEPOSITO EFECTIVO           $3,400.00
+    07/ENE/2025  COMPRA SORIANA              $510.00
+  output:
+  - date: '2025-01-06'
+    description: DEPOSITO EFECTIVO
+    amount: 3400.0
+    currency: MXN
+  - date: '2025-01-07'
+    description: COMPRA SORIANA
+    amount: 510.0
+    currency: MXN

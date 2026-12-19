@@ -11,6 +11,7 @@ from .schema import TransactionType
 
 
 class DetectionRules(BaseModel):
+    identity_keywords: list[str] = Field(default_factory=list)
     required_keywords: list[str] = Field(default_factory=list)
     any_keywords: list[str] = Field(default_factory=list)
     exclude_keywords: list[str] = Field(default_factory=list)
@@ -65,6 +66,10 @@ def _rules_match(rules: DetectionRules, haystack: str) -> bool:
     if any(_keyword_matches(k, haystack) for k in rules.exclude_keywords):
         return False
     if not all(_keyword_matches(k, haystack) for k in rules.required_keywords):
+        return False
+    if rules.identity_keywords and not any(
+        _keyword_matches(k, haystack) for k in rules.identity_keywords
+    ):
         return False
     if rules.any_keywords and not any(
         _keyword_matches(k, haystack) for k in rules.any_keywords

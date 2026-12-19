@@ -1,0 +1,53 @@
+id: banamex_credito
+card_name: Banamex Credito
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - banamex
+  any_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+  - pago para no generar intereses
+  - tdc
+  - credito
+  exclude_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - tarjeta de debito
+  - cuenta de cheques
+  - cuenta maestro
+  - cuenta perfil
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  - contrato de adhesión
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banamex.*s\.a\..*$
+  - ^\s*citibanamex.*$
+  - ^\s*www\.banamex\.com.*$
+parsing_hints:
+- Dates may appear as 'DD MMM YY' (e.g., 15 ENE 25), DD/MMM/YYYY or DD/MM/YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banamex credit statements use 'FECHA DE OPERACIÓN' and 'FECHA DE ABONO'; the movement columns are 'IMPORTE' plus 'SALDO'. Record purchases, charges and payments (PAGO, SU PAGO, ABONO) with positive amounts.
+- MSI / deferred purchases appear under 'PAGOS DIFERIDOS' or 'MESES SIN INTERESES' with 'PAGO X DE Y'; put those in installment_plans, not in transactions.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO AL CORTE, PAGO MINIMO, TOTAL A PAGAR, CAT, FECHA LIMITE DE PAGO.'
+few_shot_examples:
+- input: |-
+    15 ENE 25  SORIANA HIPER 0281        $1,240.00
+    18 ENE 25  PAGO RECIBIDO BANAMEX     $3,000.00
+  output:
+  - date: '2025-01-15'
+    description: SORIANA HIPER 0281
+    amount: 1240.0
+    currency: MXN
+  - date: '2025-01-18'
+    description: PAGO RECIBIDO BANAMEX
+    amount: 3000.0
+    currency: MXN

@@ -1,0 +1,50 @@
+id: santander_debito
+card_name: Santander Debito
+account_type: debit
+currency: MXN
+priority: 19
+detection:
+  required_keywords:
+  - santander
+  any_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - cuenta like
+  - cuenta de cheques
+  - tarjeta de debito
+  - saldo disponible
+  - estado de cuenta
+  - clabe
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*santander.*s\.a\..*$
+  - ^\s*www\.santander\.com.*$
+parsing_hints:
+- Dates may appear as DD/MM/YYYY or DD/MMM/YYYY; convert to YYYY-MM-DD using the statement period year.
+- Santander account statements show 'FECHA DE OPERACIÓN' plus 'DEPÓSITOS'/'RETIROS' (or 'ABONOS'/'CARGOS'); extract every movement with a positive amount.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA / RETIRO SIN TARJETA / PAGO SERVICIO are valid movements.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, SALDO PROMEDIO, TOTAL DE MOVIMIENTOS, COMISIONES.'
+few_shot_examples:
+- input: |-
+    12/ENE/2025  SPEI RECIBIDO JUAN PEREZ    $7,300.00
+    13/ENE/2025  COMPRA OXXO                 $185.00
+  output:
+  - date: '2025-01-12'
+    description: SPEI RECIBIDO JUAN PEREZ
+    amount: 7300.0
+    currency: MXN
+  - date: '2025-01-13'
+    description: COMPRA OXXO
+    amount: 185.0
+    currency: MXN

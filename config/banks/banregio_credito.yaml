@@ -1,0 +1,50 @@
+id: banregio_credito
+card_name: Banregio Credito
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - banregio
+  any_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+  - pago para no generar intereses
+  - tdc
+  - credito
+  exclude_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - tarjeta de debito
+  - cuenta de cheques
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  - contrato de adhesión
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banregio.*s\.a\..*$
+  - ^\s*www\.banregio\.com.*$
+parsing_hints:
+- Dates may appear as DD/MM/YYYY, DD-MMM-YYYY or DD MMM YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banregio credit statements use 'FECHA DE OPERACIÓN' plus 'CARGOS'/'ABONOS'; record purchases, charges and payments (PAGO, SU PAGO, ABONO) with positive amounts.
+- MSI purchases appear under 'COMPRAS A MESES SIN INTERESES' or 'MESES SIN INTERESES' with 'PAGO X DE Y'; put those in installment_plans, not in transactions.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO ACTUAL, PAGO MINIMO, TOTAL A PAGAR, CAT, FECHA LIMITE DE PAGO.'
+few_shot_examples:
+- input: |-
+    12/ENE/2025  HEB SAN PEDRO            $1,850.40
+    15/ENE/2025  PAGO RECIBIDO BANREGIO   $4,000.00
+  output:
+  - date: '2025-01-12'
+    description: HEB SAN PEDRO
+    amount: 1850.4
+    currency: MXN
+  - date: '2025-01-15'
+    description: PAGO RECIBIDO BANREGIO
+    amount: 4000.0
+    currency: MXN

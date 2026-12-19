@@ -1,0 +1,50 @@
+id: banorte_debito
+card_name: Banorte Debito
+account_type: debit
+currency: MXN
+priority: 19
+detection:
+  required_keywords:
+  - banorte
+  any_keywords:
+  - cuenta de debito
+  - cuenta de nomina
+  - cuenta enlace
+  - cuenta de cheques
+  - tarjeta de debito
+  - saldo disponible
+  - estado de cuenta
+  - clabe
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - fecha limite de pago
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*banorte méxico.*$
+  - ^\s*www\.banorte\.com.*$
+parsing_hints:
+- Dates may appear as DD/MMM/YYYY (e.g., 05/ENE/2025) or DD-MMM-YYYY; convert to YYYY-MM-DD using the statement period year.
+- Banorte account statements show 'DEPÓSITOS'/'ABONOS' and 'RETIROS'/'CARGOS' columns; extract every movement with a positive amount.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA / RETIRO SIN TARJETA are valid movements.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, SALDO PROMEDIO, TOTAL DE MOVIMIENTOS, COMISIONES.'
+few_shot_examples:
+- input: |-
+    05/ENE/2025  DEPOSITO NOMINA BANORTE   $9,800.00
+    06/ENE/2025  RETIRO CAJERO BANORTE     $1,200.00
+  output:
+  - date: '2025-01-05'
+    description: DEPOSITO NOMINA BANORTE
+    amount: 9800.0
+    currency: MXN
+  - date: '2025-01-06'
+    description: RETIRO CAJERO BANORTE
+    amount: 1200.0
+    currency: MXN
