@@ -1,0 +1,37 @@
+id: invex
+card_name: INVEX
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - invex
+  any_keywords:
+  - tarjeta invex
+  - tarjeta de credito
+  - invex banco
+  exclude_keywords: []
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*invex banco.*$
+parsing_hints:
+- Dates may be DD-MM-YYYY or DD/MMM/YYYY; convert to YYYY-MM-DD.
+- 'Ignore summary rows: SALDO ANTERIOR, PAGO MINIMO, FECHA DE CORTE.'
+few_shot_examples:
+- input: '20/ENE/2025  COSTCO MEXICO             $3,210.00
+
+    21/ENE/2025  PAGO RECIBIDO            $3,000.00'
+  output:
+  - date: '2025-01-20'
+    description: COSTCO MEXICO
+    amount: 3210.0
+    currency: MXN
+  - date: '2025-01-21'
+    description: PAGO RECIBIDO
+    amount: 3000.0
+    currency: MXN

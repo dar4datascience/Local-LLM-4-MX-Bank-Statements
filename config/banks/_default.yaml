@@ -1,0 +1,25 @@
+id: _default
+card_name: Unknown
+account_type: debit
+currency: MXN
+priority: 0
+detection:
+  required_keywords: []
+  any_keywords: []
+  exclude_keywords: []
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  strip_line_patterns:
+  - ^\s*página\s+\d+\s+de\s+\d+\s*$
+parsing_hints:
+- Dates may appear in DD/MM/YYYY, DD-MMM-YYYY or DD MMM formats; convert to YYYY-MM-DD.
+- Ignore summary and footer rows (SALDO ANTERIOR, TOTAL, PAGO MINIMO, CAT).
+few_shot_examples:
+- input: 15/01/2025  COMPRA COMERCIAL          $250.00
+  output:
+  - date: '2025-01-15'
+    description: COMPRA COMERCIAL
+    amount: 250.0
+    currency: MXN

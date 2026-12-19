@@ -1,0 +1,36 @@
+id: plataka
+card_name: PLATAka
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - plata
+  any_keywords:
+  - plataka
+  - cuenta plata
+  - tarjeta plata
+  exclude_keywords: []
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+parsing_hints:
+- Dates may be DD MMM YYYY; convert to YYYY-MM-DD.
+- SPEI ENVIADO/RECIBIDO and RETIRO are valid transactions; keep positive amounts.
+few_shot_examples:
+- input: '12 ENE 2025  SPEI ENVIADO JUAN PEREZ    $700.00
+
+    13 ENE 2025  OXXO COMPRA              $95.50'
+  output:
+  - date: '2025-01-12'
+    description: SPEI ENVIADO JUAN PEREZ
+    amount: 700.0
+    currency: MXN
+  - date: '2025-01-13'
+    description: OXXO COMPRA
+    amount: 95.5
+    currency: MXN

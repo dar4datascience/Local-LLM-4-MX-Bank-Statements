@@ -1,0 +1,47 @@
+id: bbva_credito
+card_name: BBVA Credito
+account_type: credit
+currency: MXN
+priority: 30
+detection:
+  required_keywords:
+  - bbva
+  any_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+  - bbva_credito
+  - estado de cuenta tarjeta
+  - pago para no generar intereses
+  exclude_keywords:
+  - cuenta de nomina
+  - nomina
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - campañas y promociones
+  strip_line_patterns:
+  - ^\s*página\s+\d+\s+de\s+\d+\s*$
+  - ^\s*bbva méxico.*$
+  - ^\s*www\.bbva\.mx.*$
+parsing_hints:
+- Dates may appear as DD/MMM/YYYY (e.g., 15/ENE/2025) or DD-MMM; convert to YYYY-MM-DD
+  using the statement period year.
+- Include 'PAGO RECIBIDO' / 'SU PAGO GRACIAS' rows as transactions with positive amounts.
+- 'Ignore summary rows: SALDO ANTERIOR, TOTAL DE CARGOS, PAGO MINIMO, PAGO PARA NO
+  GENERAR INTERESES, CAT.'
+few_shot_examples:
+- input: '15/ENE/2025  OXXO COMPRA CENTRO           $125.50
+
+    16/ENE/2025  UBER TRIP CDMX                $89.00'
+  output:
+  - date: '2025-01-15'
+    description: OXXO COMPRA CENTRO
+    amount: 125.5
+    currency: MXN
+  - date: '2025-01-16'
+    description: UBER TRIP CDMX
+    amount: 89.0
+    currency: MXN

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Quick test of qwen2.5:3b with Spanish bank statement extraction."""
-import ollama
+"""Quick smoke test of the LM Studio OpenAI-compatible extraction path."""
 import json
+from pathlib import Path
+
+from pipeline.llm_client import LLMConnectionError
+from pipeline.llm_extractor import extract_transactions
 
 test_text = """
 BBVA Bancomer
@@ -15,41 +18,17 @@ Movimientos:
 20/01/2024  PAGO RECIBIDO                $2,000.00 MXN
 """
 
-prompt = f"""Extract ALL transactions from this bank statement. Return ONLY a JSON array.
-
-Each transaction must have:
-- date (YYYY-MM-DD format)
-- description (merchant name)
-- amount (number only, no symbols)
-- currency (MXN)
-
-Example format:
-[
-  {{"date": "2024-01-15", "description": "OXXO COMPRA", "amount": 125.50, "currency": "MXN"}}
-]
-
-Bank Statement:
-{test_text}
-
-JSON array:"""
-
-print("Testing qwen2.5:3b with Spanish bank statement...\n")
-print("=" * 60)
-
-response = ollama.chat(
-    model="qwen2.5:3b",
-    messages=[{"role": "user", "content": prompt}],
-    format="json"
-)
-
-result = response['message']['content']
-print(result)
+print("Testing extraction against LM Studio (http://localhost:1234/v1)...\n")
 print("=" * 60)
 
 try:
-    parsed = json.loads(result)
-    print(f"\n✓ Valid JSON with {len(parsed)} transactions")
-    for txn in parsed:
-        print(f"  {txn.get('date')} | {txn.get('description')} | ${txn.get('amount')} {txn.get('currency')}")
-except json.JSONDecodeError as e:
-    print(f"\n✗ JSON parse error: {e}")
+    transactions = extract_transactions(test_text, Path("bbva_credito_test.pdf"))
+except LLMConnectionError as e:
+    print(f"✗ {e}")
+    raise SystemExit(1)
+
+print("=" * 60)
+print(f"\n✓ Extracted {len(transactions)} transactions")
+for txn in transactions:
+    print(f"  {txn.date} | {txn.description} | ${txn.amount} {txn.currency} "
+          f"({txn.type.value}, {txn.card_name})")

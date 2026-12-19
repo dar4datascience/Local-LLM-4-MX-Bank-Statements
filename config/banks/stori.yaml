@@ -1,0 +1,37 @@
+id: stori
+card_name: STORI
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - stori
+  any_keywords:
+  - stori card
+  - tarjeta stori
+  - tarjeta de credito
+  exclude_keywords: []
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*stori.*$
+parsing_hints:
+- Dates may be DD/MM/YYYY; convert to YYYY-MM-DD.
+- 'Ignore summary rows: PAGO MINIMO, SALDO TOTAL, FECHA LIMITE.'
+few_shot_examples:
+- input: '08/01/2025  SORIANA COMPRA            $610.40
+
+    09/01/2025  PAGO STORI               $1,000.00'
+  output:
+  - date: '2025-01-08'
+    description: SORIANA COMPRA
+    amount: 610.4
+    currency: MXN
+  - date: '2025-01-09'
+    description: PAGO STORI
+    amount: 1000.0
+    currency: MXN

@@ -1,0 +1,47 @@
+id: bbva_nomina
+card_name: BBVA Nomina
+account_type: debit
+currency: MXN
+priority: 25
+detection:
+  required_keywords:
+  - bbva
+  any_keywords:
+  - cuenta de nomina
+  - nomina
+  - bbva_nomina
+  - cuenta de debito
+  - tarjeta de debito
+  - cuenta libreton
+  - cuentas de deposito
+  - estado de cuenta de deposito
+  exclude_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - limite de credito
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  strip_line_patterns:
+  - ^\s*página\s+\d+\s+de\s+\d+\s*$
+  - ^\s*bbva méxico.*$
+parsing_hints:
+- Dates appear as DD/MMM or DD/MM/YYYY; convert to YYYY-MM-DD.
+- DEPOSITO / NOMINA / SPEI RECIBIDO are deposits; RETIRO / COMPRA / PAGO are charges.
+  Extract all with positive amounts.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO FINAL, TOTAL DE MOVIMIENTOS.'
+few_shot_examples:
+- input: '05/ENE  DEPOSITO NOMINA EMPRESA SA     $8,500.00
+
+    06/ENE  RETIRO CAJERO 1234            $1,000.00'
+  output:
+  - date: '2025-01-05'
+    description: DEPOSITO NOMINA EMPRESA SA
+    amount: 8500.0
+    currency: MXN
+  - date: '2025-01-06'
+    description: RETIRO CAJERO 1234
+    amount: 1000.0
+    currency: MXN

@@ -1,0 +1,37 @@
+id: rappi
+card_name: RAPPI
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - rappi
+  any_keywords:
+  - rappicard
+  - tarjeta de credito
+  - pago minimo
+  exclude_keywords: []
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*rappi.*s\.a\..*$
+parsing_hints:
+- Dates may be DD/MM/YYYY or 'DD de MMM'; convert to YYYY-MM-DD.
+- Ignore rows like PAGO MINIMO, SALDO AL CORTE, FECHA LIMITE DE PAGO.
+few_shot_examples:
+- input: '10/01/2025  RAPPI PEDIDO 445566        $320.00
+
+    11/01/2025  PAGO RECIBIDO             $500.00'
+  output:
+  - date: '2025-01-10'
+    description: RAPPI PEDIDO 445566
+    amount: 320.0
+    currency: MXN
+  - date: '2025-01-11'
+    description: PAGO RECIBIDO
+    amount: 500.0
+    currency: MXN

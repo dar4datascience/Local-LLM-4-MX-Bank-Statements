@@ -1,6 +1,6 @@
 from shiny import module, ui, render, reactive
-import ollama
 from ..db import get_db_schema
+from pipeline.llm_client import chat_completion, LLMConnectionError
 
 
 @module.ui
@@ -45,14 +45,15 @@ Be concise and helpful. If asked to query the database, provide the SQL query th
         response_text.set("Thinking...")
         
         try:
-            result = ollama.chat(
-                model="qwen2.5:3b",
+            reply = chat_completion(
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_msg}
                 ]
             )
-            response_text.set(result['message']['content'])
+            response_text.set(reply)
+        except LLMConnectionError as e:
+            response_text.set(f"LLM unavailable: {e}")
         except Exception as e:
             response_text.set(f"Error: {str(e)}")
     

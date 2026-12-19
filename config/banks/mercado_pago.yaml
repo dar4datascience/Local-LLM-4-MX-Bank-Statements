@@ -1,0 +1,38 @@
+id: mercado_pago
+card_name: Mercado Pago
+account_type: debit
+currency: MXN
+priority: 20
+detection:
+  required_keywords: []
+  any_keywords:
+  - mercado pago
+  - mercadopago
+  - mercado_pago
+  exclude_keywords: []
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*mercado pago.*s\.a\..*$
+parsing_hints:
+- Dates may be DD/MM/YYYY or 'DD de MMM de YYYY'; convert to YYYY-MM-DD.
+- SPEI ENVIADO / SPEI RECIBIDO / TRANSFERENCIA are valid movements; keep positive
+  amounts.
+- 'Ignore summary rows: SALDO ANTERIOR, SALDO DISPONIBLE, TOTAL DE MOVIMIENTOS.'
+few_shot_examples:
+- input: '10/01/2025  SPEI RECIBIDO MARIA L       $2,500.00
+
+    11/01/2025  COMPRA MERCADO LIBRE      $399.00'
+  output:
+  - date: '2025-01-10'
+    description: SPEI RECIBIDO MARIA L
+    amount: 2500.0
+    currency: MXN
+  - date: '2025-01-11'
+    description: COMPRA MERCADO LIBRE
+    amount: 399.0
+    currency: MXN

@@ -1,0 +1,46 @@
+id: hsbc_credito
+card_name: HSBC Credito
+account_type: credit
+currency: MXN
+priority: 20
+detection:
+  required_keywords:
+  - hsbc
+  any_keywords:
+  - tarjeta de credito
+  - pago minimo
+  - hsbc_credito
+  - estado de cuenta
+  - limite de credito
+  - hsbc mexico
+  exclude_keywords:
+  - cuenta de nomina
+  - hsbc debito
+  - tarjeta de debito
+pre_filter:
+  skip_page_patterns:
+  - aviso de privacidad
+  - glosario de términos
+  - unidad especializada de atención
+  - comisiones y cargos aplicables
+  strip_line_patterns:
+  - ^\s*página\s+\d+.*$
+  - ^\s*hsbc méxico.*$
+  - ^\s*www\.hsbc\.com\.mx.*$
+parsing_hints:
+- Dates appear as DD-MMM-YYYY or DD/MM/YYYY; convert to YYYY-MM-DD.
+- Amounts may use '$' and thousands separators; strip symbols.
+- 'Ignore summary rows: SALDO ANTERIOR, PAGO MINIMO, INTERESES, COMISIONES.'
+few_shot_examples:
+- input: '02-ENE-2025  WALMART SUPERCENTER      $1,540.20
+
+    03-ENE-2025  PAGO RECIBIDO GRACIAS     $2,000.00'
+  output:
+  - date: '2025-01-02'
+    description: WALMART SUPERCENTER
+    amount: 1540.2
+    currency: MXN
+  - date: '2025-01-03'
+    description: PAGO RECIBIDO GRACIAS
+    amount: 2000.0
+    currency: MXN
